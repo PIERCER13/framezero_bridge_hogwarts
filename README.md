@@ -93,3 +93,11 @@ Standalone stores items, spells and metadata in memory until disconnect or resta
 | `NO_ACTIVE_CHARACTER` | Wait for character selection. |
 
 
+
+## Support
+
+Discord: **[discord.gg/framezerodevelopment](https://discord.gg/framezerodevelopment)** · Store: [framezero.store](https://framezero.store/) · [GitHub](https://github.com/PIERCER13) · [YouTube](https://www.youtube.com/@framezerodevelopment) · [Instagram](https://www.instagram.com/framezerodevelopment) · [TikTok](https://www.tiktok.com/@framezerodevelopment)
+
+## License
+
+See [LICENSE.md](LICENSE.md). © FrameZero / PIERCER. All rights reserved.

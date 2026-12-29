@@ -17,8 +17,8 @@ Resources share one API. The adapter is selected on startup. Check available ope
 ## Requirements
 
 - ArcaneMP 1.20.1 (tested in standalone mode).
-- Optional HMP Foundations 0.18.0 (mock tests).
-- No npm install required. No HogWarp or Open Wizarding RP integration included.
+- Optional HMP Foundations 0.18.0 (live MariaDB startup, no connected player).
+- No npm install required. See integrations below.
 
 ## Installation
 
@@ -55,6 +55,12 @@ resources: {
 The wildcard preserves the suffix. For example, `hmp-inventory` becomes `rp_inventory`. Exact names win and `false` disables an integration. The map only changes bridge lookups. Update dependencies and internal imports in renamed modules as well.
 
 To rename the bridge, update the folder and package.json `name`. Update consumer `resourceDependencies` and `Imports.get`. The persisted key `framezero.wand` stays unchanged.
+
+## Additional integrations
+
+- Select private and edit config/private.js. Declare the private core dependency. Exports must match bridge signatures. Use custom/server.js for transformations.
+- Open Wizarding RP (ByteProductions 2d2ff8b, MIT in vendor/). FZ.newStudent(characterId, "ravenclaw") creates a profile. await FZ.teach(teacher, student, lessonId, lessons) returns a new profile. Use server data only. Requires a verified Foundations session and school.teach plus school.teach.restricted for restricted lessons. Save separately. No native spell grants.
+- HogWarp is a separate C# project in framezero-tools/HogWarp.
 
 ## Exports
 

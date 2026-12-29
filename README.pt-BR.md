@@ -93,3 +93,11 @@ Standalone mantém itens, magias e metadados em memória até a desconexão ou r
 | `NO_ACTIVE_CHARACTER` | Aguarde a seleção do personagem. |
 
 
+
+## Suporte
+
+Discord: **[discord.gg/framezerodevelopment](https://discord.gg/framezerodevelopment)** · Loja: [framezero.store](https://framezero.store/) · [GitHub](https://github.com/PIERCER13) · [YouTube](https://www.youtube.com/@framezerodevelopment) · [Instagram](https://www.instagram.com/framezerodevelopment) · [TikTok](https://www.tiktok.com/@framezerodevelopment)
+
+## Licença
+
+Veja [LICENSE.md](LICENSE.md). © FrameZero / PIERCER. Todos os direitos reservados.

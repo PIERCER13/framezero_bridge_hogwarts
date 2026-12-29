@@ -1,49 +1,95 @@
-# Framezero Bridge 1.0.0
+<div align="center">
 
-Recurso de servidor ArcaneMP. Inicialização verificada em 1.20.1. Nenhuma dependência npm.
-Em mafiahub do package.json do consumidor inclua
-`"resourceDependencies":[{"name":"framezero_bridge","version":"1.0.0"}]`.
-Exemplo de leitura em framezero-tools/probe.
+# FrameZero Bridge
+
+**Server API for characters, inventory, magic and wands on ArcaneMP.**
+
+Standalone · HMP Foundations · Custom adapters
+
+[Leia em português](README.pt-BR.md)
+
+</div>
+
+## Features
+
+Resources share one API. The adapter is selected on startup. Check available operations with `status().capabilities`. Missing operations reject with `UNSUPPORTED`.
+
+## Requirements
+
+- ArcaneMP 1.20.1 (tested in standalone mode).
+- Optional HMP Foundations 0.18.0 (mock tests).
+- No npm install required. No HogWarp or Open Wizarding RP integration included.
+
+## Installation
+
+1. Copy the folder to `server/resources/framezero_bridge`.
+2. Edit [config/general.js](config/general.js).
+3. For production with Foundations select `foundations` and declare core and required modules in the bridge’s `mafiahub.resourceDependencies` with their installed versions.
+4. Add this dependency under the consumer’s `mafiahub` and restart the server. Preserve existing dependencies.
+
+```json
+"resourceDependencies": [
+    { "name": "framezero_bridge", "version": "1.0.0" }
+]
+```
+
+## Configuration (open files)
+
+| File | Purpose |
+|---|---|
+| [config/general.js](config/general.js) | `lang` (pt/en/es/fr/pl), `framework` (auto/standalone/foundations), `resources` |
+| [config/wands.js](config/wands.js) | IDs and installed mesh paths |
+| [custom/server.js](custom/server.js) | Register an adapter factory and select its name in framework |
+| `locales/*.json` | Startup log. Keep `{resource}`, `{framework}`, `{version}`, `{wands}` |
+
+### Wildcards and resource renaming
 
 ```js
-const fz = Imports.get("framezero_bridge").api
-console.log(fz.status())
-async function selecionar(player) {
-  // O chamador deve verificar propriedade, permissão e personagem antes de selecionar.
-  await fz.selectWand(player,"fantasia-aurea")
-  return fz.getWand(player)
+resources: {
+    "hmp-*": "rp_*",
+    "hmp-core": "school_core",
+    "hmp-ui": false,
 }
 ```
 
-## Configuração e limites
+The wildcard preserves the suffix. For example, `hmp-inventory` becomes `rp_inventory`. Exact names win and `false` disables an integration. The map only changes bridge lookups. Update dependencies and internal imports in renamed modules as well.
 
-Em config.json use framework auto (detecta hmp-core na inicialização), standalone ou foundations.
-Em produção com Foundations fixe foundations para falhar se faltar o core e declare hmp-core e os módulos usados em mafiahub.resourceDependencies com a versão instalada. Reinicie após trocar recursos.
-Standalone guarda itens, lista de feitiços e metadados em memória por jogador até desconectar ou reiniciar. Não modifica o inventário ou feitiços nativos. O id é o da sessão. Foundations usa o personagem ativo e os serviços disponíveis. Métodos ausentes rejeitam com UNSUPPORTED. Não há migração entre modos.
+To rename the bridge, update the folder and package.json `name`. Update consumer `resourceDependencies` and `Imports.get`. The persisted key `framezero.wand` stays unchanged.
 
-status().capabilities lista operações do adaptador. Métodos assíncronos recebem o jogador do servidor primeiro.
-- getCharacter, getHouse, hasGroup(player,key,grade)
-- getMetadata(player,key), setMetadata(player,key,value)
-- hasItem, addItem, removeItem recebem nome e quantidade inteira positiva. Standalone usa apenas nome e quantidade. No Foundations o quarto parâmetro aceita as opções nativas, com retorno do módulo.
-- listSpells, grantSpell(player,key), revokeSpell(player,key)
-- notify(player,payload), getBankAccount(player), addExperience(player,xp,reference) usam os contratos dos módulos HMP. Use referência única por operação.
-- listWands() retorna o catálogo. selectWand(player,id) salva preferência, getWand(player) lê. Não conecte métodos de escrita diretamente a eventos de clientes.
+## Exports
 
-## Modelos
+### Server
 
-Execute node framezero-tools/catalog.cjs na raiz para atualizar os dados a partir da pasta Tripo AI. Abra framezero-tools/index.html localmente. local.js contém caminhos pessoais e deve ficar fora da distribuição.
-Para um mesh já preparado e empacotado no Unreal, instale o .pak em paks/ deste recurso e configure meshes em config.json com o caminho real. Exemplo ilustrativo:
+```js
+const FZ = Imports.get("framezero_bridge").api
 
-```json
-{"framework":"auto","meshes":{"fantasia-aurea":{"path":"/Game/Framezero/SM_FZ_Aurea.SM_FZ_Aurea"}}}
+async function select(player) {
+    await FZ.selectWand(player, "fantasia-aurea")
+    return FZ.getWand(player)
+}
 ```
 
-Após selecionar, await fz.showWand(player) solicita o prop no WandSocket. fz.hideWand(player) limpa o slot fz_wand. Exige ArcaneMP 1.16+ e o pacote no cliente. Não substitui automaticamente a varinha nativa. Ajuste offset conforme HogwartsMpPropOffset e teste em dois clientes. Nenhum .pak incluído.
+Validate ownership and permissions on the server before mutations. Player operations take the server player object first.
 
-## Extensões
+| Group | API |
+|---|---|
+| Character | `getCharacter(player)`, `getHouse(player)`, `hasGroup(player,key,grade)` |
+| Items | `hasItem`, `addItem`, `removeItem` → `(player,name,amount,options)` |
+| Data | `getMetadata(player,key)`, `setMetadata(player,key,value)` |
+| Spells | `listSpells(player)`, `grantSpell(player,key)`, `revokeSpell(player,key)` |
+| HMP | `notify(player,payload)`, `getBankAccount(player)`, `addExperience(player,amount,reference)` |
+| Wands | `listWands()`, `selectWand(player,id)`, `getWand(player)`, `showWand(player)`, `hideWand(player)` |
 
-Para outra base no ArcaneMP, passe adapters: {minhabase: require("./minhabase.js")} na chamada create de main.js e selecione minhabase em config.json. A fábrica recebe {resolve} e devolve um objeto com as operações implementadas. Exemplo mínimo:
-`module.exports = ({resolve}) => ({ getCharacter: p => resolve("meu-core").active(p) })`.
-Outra plataforma exige implementar também inicialização, exportação, identidade, ciclo de sessão e exibição de objetos com as APIs dela. HogWarp e Open Wizarding RP não foram integrados.
+## Saved data
 
-Teste local na raiz com node --test framezero-tools/test.cjs. Os testes de HMP e de props usam simulações.
+Standalone stores items, spells and metadata in memory until disconnect or restart. Items use name and quantity only. Native inventory and spells remain unchanged. Foundations uses the active character and available modules. There is no automatic migration.
+
+## Troubleshooting
+
+| Issue | Solution |
+|---|---|
+| `HMP_CORE_UNAVAILABLE` | Check names, dependencies and load order. Auto selects standalone if core is missing. |
+| `MESH_NOT_CONFIGURED` | Install the .pak in paks/ and configure its actual /Game/ path. The catalog only includes metadata. The prop uses WandSocket and does not hide the native wand. |
+| `NO_ACTIVE_CHARACTER` | Wait for character selection. |
+
+

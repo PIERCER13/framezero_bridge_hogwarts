@@ -5,7 +5,8 @@
 */
 module.exports = {
     lang: "pt", // pt | en | es | fr | pl
-    framework: "auto", // auto | standalone | foundations | custom
+    framework: "auto", // auto | standalone | foundations | private | custom
+    privateBase:require("./private"),
     resources: {
         // [PT] * mantém o sufixo. Um nome exato tem prioridade.
         // [EN] * keeps the suffix. Exact names take priority.

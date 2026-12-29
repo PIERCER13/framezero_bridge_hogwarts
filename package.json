@@ -1,0 +1,14 @@
+{
+  "name": "framezero_bridge",
+  "version": "1.0.0",
+  "private": true,
+  "mafiahub": {
+    "serverScripts": [
+      "main.js"
+    ],
+    "exports": [
+      "api"
+    ],
+    "priority": 90
+  }
+}

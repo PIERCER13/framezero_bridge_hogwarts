@@ -4,11 +4,14 @@
   "private": true,
   "mafiahub": {
     "serverScripts": [
-      "main.js"
+      "server/main.js"
     ],
     "exports": [
       "api"
     ],
     "priority": 90
-  }
+  },
+  "author": "PIERCER",
+  "description": "FrameZero Bridge for ArcaneMP (Standalone, HMP Foundations and custom adapters)",
+  "license": "SEE LICENSE IN LICENSE.md"
 }

@@ -17,11 +17,13 @@ module.exports = function create({ config, catalog, resolve, version, onLeave, a
     const providers = {
         standalone: require("./adapters/standalone"),
         foundations: require("./adapters/foundations"),
+        private:require("./adapters/private"),
         ...adapters,
     }
     if (!Object.hasOwn(providers, mode)) throw Error("UNKNOWN_FRAMEWORK: " + mode)
-    const methods = providers[mode]({ resolve, core, optional, amount, resource, onLeave })
+    const methods = providers[mode]({ config, resolve, core, optional, amount, resource, onLeave })
     const api = {
+        ...require("./school")(mode==="foundations"?core:null),
         status: () => ({
             resource,
             framework: mode,
